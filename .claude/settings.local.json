@@ -1,0 +1,20 @@
+{
+  "permissions": {
+    "allow": [
+      "Read(//usr/local/bin/**)",
+      "Read(//Users/eligill/.nvm/versions/**)",
+      "Bash(command -v node)",
+      "Bash(mdfind -name node)",
+      "Bash(npm --version)",
+      "Bash(source ~/.zshrc)",
+      "Bash(source ~/.zprofile)",
+      "Bash(npx create-next-app@latest . --typescript --tailwind --eslint --app --no-src-dir --import-alias \"@/*\" --yes)",
+      "Read(//Users/eligill/**)",
+      "Bash(npx create-next-app@latest data-dictionary --typescript --tailwind --eslint --app --no-src-dir --import-alias \"@/*\" --yes)",
+      "Bash(cp -r /Users/eligill/data-dictionary/. /Users/eligill/DataDictionary/)",
+      "Bash(rm -rf /Users/eligill/data-dictionary)",
+      "Bash(npm run:*)",
+      "Bash(npm install:*)"
+    ]
+  }
+}
