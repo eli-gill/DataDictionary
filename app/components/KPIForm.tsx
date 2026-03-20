@@ -30,6 +30,9 @@ const empty: FormData = {
   notes: "",
 };
 
+const fieldClass =
+  "w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md text-sm bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 placeholder-gray-400 dark:placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-blue-500";
+
 export default function KPIForm({ initial, id }: KPIFormProps) {
   const router = useRouter();
   const [form, setForm] = useState<FormData>(initial ?? empty);
@@ -68,83 +71,80 @@ export default function KPIForm({ initial, id }: KPIFormProps) {
   return (
     <form onSubmit={handleSubmit} className="space-y-5 max-w-2xl">
       {error && (
-        <div className="text-sm text-red-600 bg-red-50 border border-red-200 rounded px-3 py-2">
+        <div className="text-sm text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded px-3 py-2">
           {error}
         </div>
       )}
 
       <div>
-        <label className="block text-sm font-medium text-gray-700 mb-1">
+        <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
           Name <span className="text-red-500">*</span>
         </label>
         <input
           type="text"
           value={form.name}
           onChange={(e) => set("name", e.target.value)}
-          className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+          className={fieldClass}
           placeholder="e.g. Monthly Recurring Revenue"
         />
       </div>
 
       <div>
-        <label className="block text-sm font-medium text-gray-700 mb-1">
+        <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
           Definition <span className="text-red-500">*</span>
         </label>
         <textarea
           value={form.definition}
           onChange={(e) => set("definition", e.target.value)}
           rows={3}
-          className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+          className={fieldClass}
           placeholder="What does this KPI measure and how is it calculated?"
         />
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1">Owner</label>
+          <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Owner</label>
           <input
             type="text"
             value={form.owner}
             onChange={(e) => set("owner", e.target.value)}
-            className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+            className={fieldClass}
             placeholder="e.g. Finance Team"
           />
         </div>
-
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1">Data Source</label>
+          <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Data Source</label>
           <input
             type="text"
             value={form.dataSource}
             onChange={(e) => set("dataSource", e.target.value)}
-            className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+            className={fieldClass}
             placeholder="e.g. Stripe, HubSpot, SQL DB"
           />
         </div>
       </div>
 
       <div>
-        <label className="block text-sm font-medium text-gray-700 mb-1">Update Frequency</label>
+        <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Update Frequency</label>
         <select
           value={form.updateFrequency}
           onChange={(e) => set("updateFrequency", e.target.value as UpdateFrequency)}
-          className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+          className={fieldClass}
         >
           {FREQUENCIES.map((f) => (
-            <option key={f} value={f}>
-              {f}
-            </option>
+            <option key={f} value={f}>{f}</option>
           ))}
         </select>
       </div>
 
       <div>
-        <label className="block text-sm font-medium text-gray-700 mb-1">Notes</label>
+        <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Notes</label>
         <textarea
           value={form.notes}
           onChange={(e) => set("notes", e.target.value)}
           rows={2}
-          className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+          className={fieldClass}
           placeholder="Any caveats, limitations, or context..."
         />
       </div>
@@ -160,7 +160,7 @@ export default function KPIForm({ initial, id }: KPIFormProps) {
         <button
           type="button"
           onClick={() => router.back()}
-          className="px-5 py-2 rounded-md text-sm font-medium border border-gray-300 hover:bg-gray-50 transition-colors"
+          className="px-5 py-2 rounded-md text-sm font-medium border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors"
         >
           Cancel
         </button>

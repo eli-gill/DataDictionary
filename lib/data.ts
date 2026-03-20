@@ -1,110 +1,121 @@
-import fs from "fs";
-import path from "path";
+/**
+ * Data access layer — all DB queries live here.
+ * The rest of the app only imports from this file; it never touches the DB directly.
+ * That means swapping SQLite for Postgres later is a one-file change.
+ */
+
+import { getDb } from "./db";
 import { KPI, DictionaryTerm } from "./types";
 
-const DATA_DIR = path.join(process.cwd(), "data");
-const KPIS_FILE = path.join(DATA_DIR, "kpis.json");
-const DICTIONARY_FILE = path.join(DATA_DIR, "dictionary.json");
+// ─── helpers ────────────────────────────────────────────────────────────────
 
-function readFile<T>(filePath: string): T[] {
-  if (!fs.existsSync(filePath)) return [];
-  const content = fs.readFileSync(filePath, "utf-8");
-  return JSON.parse(content) as T[];
+function rowToKPI(row: Record<string, unknown>): KPI {
+  return {
+    id: row.id as string,
+    name: row.name as string,
+    definition: row.definition as string,
+    owner: row.owner as string,
+    dataSource: row.data_source as string,
+    updateFrequency: row.update_frequency as KPI["updateFrequency"],
+    notes: row.notes as string,
+    createdAt: row.created_at as string,
+    updatedAt: row.updated_at as string,
+  };
 }
 
-function writeFile<T>(filePath: string, data: T[]): void {
-  fs.writeFileSync(filePath, JSON.stringify(data, null, 2), "utf-8");
+function rowToTerm(row: Record<string, unknown>): DictionaryTerm {
+  return {
+    id: row.id as string,
+    term: row.term as string,
+    definition: row.definition as string,
+    domain: row.domain as string,
+    relatedKPIs: JSON.parse(row.related_kpis as string) as string[],
+    notes: row.notes as string,
+    createdAt: row.created_at as string,
+    updatedAt: row.updated_at as string,
+  };
 }
 
-// KPIs
+// ─── KPIs ────────────────────────────────────────────────────────────────────
+
 export function getKPIs(): KPI[] {
-  return readFile<KPI>(KPIS_FILE);
+  const db = getDb();
+  const rows = db.prepare("SELECT * FROM kpis ORDER BY name ASC").all() as Record<string, unknown>[];
+  return rows.map(rowToKPI);
 }
 
 export function getKPI(id: string): KPI | undefined {
-  return getKPIs().find((k) => k.id === id);
+  const db = getDb();
+  const row = db.prepare("SELECT * FROM kpis WHERE id = ?").get(id) as Record<string, unknown> | undefined;
+  return row ? rowToKPI(row) : undefined;
 }
 
 export function createKPI(data: Omit<KPI, "id" | "createdAt" | "updatedAt">): KPI {
-  const kpis = getKPIs();
+  const db = getDb();
   const now = new Date().toISOString();
-  const kpi: KPI = {
-    ...data,
-    id: crypto.randomUUID(),
-    createdAt: now,
-    updatedAt: now,
-  };
-  writeFile(KPIS_FILE, [...kpis, kpi]);
-  return kpi;
+  const id = crypto.randomUUID();
+  db.prepare(`
+    INSERT INTO kpis (id, name, definition, owner, data_source, update_frequency, notes, created_at, updated_at)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+  `).run(id, data.name, data.definition, data.owner, data.dataSource, data.updateFrequency, data.notes, now, now);
+  return getKPI(id)!;
 }
 
 export function updateKPI(id: string, data: Omit<KPI, "id" | "createdAt" | "updatedAt">): KPI | null {
-  const kpis = getKPIs();
-  const index = kpis.findIndex((k) => k.id === id);
-  if (index === -1) return null;
-  const updated: KPI = {
-    ...kpis[index],
-    ...data,
-    updatedAt: new Date().toISOString(),
-  };
-  kpis[index] = updated;
-  writeFile(KPIS_FILE, kpis);
-  return updated;
+  const db = getDb();
+  const now = new Date().toISOString();
+  const result = db.prepare(`
+    UPDATE kpis
+    SET name = ?, definition = ?, owner = ?, data_source = ?, update_frequency = ?, notes = ?, updated_at = ?
+    WHERE id = ?
+  `).run(data.name, data.definition, data.owner, data.dataSource, data.updateFrequency, data.notes, now, id);
+  return result.changes > 0 ? getKPI(id)! : null;
 }
 
 export function deleteKPI(id: string): boolean {
-  const kpis = getKPIs();
-  const filtered = kpis.filter((k) => k.id !== id);
-  if (filtered.length === kpis.length) return false;
-  writeFile(KPIS_FILE, filtered);
-  return true;
+  const db = getDb();
+  const result = db.prepare("DELETE FROM kpis WHERE id = ?").run(id);
+  return result.changes > 0;
 }
 
-// Dictionary
+// ─── Dictionary ───────────────────────────────────────────────────────────────
+
 export function getDictionaryTerms(): DictionaryTerm[] {
-  return readFile<DictionaryTerm>(DICTIONARY_FILE);
+  const db = getDb();
+  const rows = db.prepare("SELECT * FROM dictionary_terms ORDER BY term ASC").all() as Record<string, unknown>[];
+  return rows.map(rowToTerm);
 }
 
 export function getDictionaryTerm(id: string): DictionaryTerm | undefined {
-  return getDictionaryTerms().find((t) => t.id === id);
+  const db = getDb();
+  const row = db.prepare("SELECT * FROM dictionary_terms WHERE id = ?").get(id) as Record<string, unknown> | undefined;
+  return row ? rowToTerm(row) : undefined;
 }
 
-export function createDictionaryTerm(
-  data: Omit<DictionaryTerm, "id" | "createdAt" | "updatedAt">
-): DictionaryTerm {
-  const terms = getDictionaryTerms();
+export function createDictionaryTerm(data: Omit<DictionaryTerm, "id" | "createdAt" | "updatedAt">): DictionaryTerm {
+  const db = getDb();
   const now = new Date().toISOString();
-  const term: DictionaryTerm = {
-    ...data,
-    id: crypto.randomUUID(),
-    createdAt: now,
-    updatedAt: now,
-  };
-  writeFile(DICTIONARY_FILE, [...terms, term]);
-  return term;
+  const id = crypto.randomUUID();
+  db.prepare(`
+    INSERT INTO dictionary_terms (id, term, definition, domain, related_kpis, notes, created_at, updated_at)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+  `).run(id, data.term, data.definition, data.domain, JSON.stringify(data.relatedKPIs), data.notes, now, now);
+  return getDictionaryTerm(id)!;
 }
 
-export function updateDictionaryTerm(
-  id: string,
-  data: Omit<DictionaryTerm, "id" | "createdAt" | "updatedAt">
-): DictionaryTerm | null {
-  const terms = getDictionaryTerms();
-  const index = terms.findIndex((t) => t.id === id);
-  if (index === -1) return null;
-  const updated: DictionaryTerm = {
-    ...terms[index],
-    ...data,
-    updatedAt: new Date().toISOString(),
-  };
-  terms[index] = updated;
-  writeFile(DICTIONARY_FILE, terms);
-  return updated;
+export function updateDictionaryTerm(id: string, data: Omit<DictionaryTerm, "id" | "createdAt" | "updatedAt">): DictionaryTerm | null {
+  const db = getDb();
+  const now = new Date().toISOString();
+  const result = db.prepare(`
+    UPDATE dictionary_terms
+    SET term = ?, definition = ?, domain = ?, related_kpis = ?, notes = ?, updated_at = ?
+    WHERE id = ?
+  `).run(data.term, data.definition, data.domain, JSON.stringify(data.relatedKPIs), data.notes, now, id);
+  return result.changes > 0 ? getDictionaryTerm(id)! : null;
 }
 
 export function deleteDictionaryTerm(id: string): boolean {
-  const terms = getDictionaryTerms();
-  const filtered = terms.filter((t) => t.id !== id);
-  if (filtered.length === terms.length) return false;
-  writeFile(DICTIONARY_FILE, filtered);
-  return true;
+  const db = getDb();
+  const result = db.prepare("DELETE FROM dictionary_terms WHERE id = ?").run(id);
+  return result.changes > 0;
 }

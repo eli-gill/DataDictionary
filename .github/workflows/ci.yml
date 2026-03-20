@@ -1,0 +1,64 @@
+# ─────────────────────────────────────────────────────────────
+# CI — runs on every push and pull request
+#
+# What this does:
+#   1. Checks out the code
+#   2. Installs Node + dependencies (cached so repeat runs are fast)
+#   3. Runs the linter — catches style/quality issues before review
+#   4. Runs a production build — catches TypeScript errors and broken imports
+#
+# Why this matters:
+#   Without CI, broken code can land on main and break the deployed app.
+#   With CI, every PR is automatically verified before anyone hits "Merge".
+#   This is the most basic safety net a modern engineering team runs.
+# ─────────────────────────────────────────────────────────────
+
+name: CI
+
+on:
+  push:
+    branches: ["main", "develop"]
+  pull_request:
+    branches: ["main"]
+
+jobs:
+  lint-and-build:
+    name: Lint & Build
+    runs-on: ubuntu-latest
+
+    steps:
+      # 1. Pull the code down onto the CI runner machine
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      # 2. Install the right version of Node
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: "npm"
+
+      # 3. Cache the Next.js build output between runs
+      #    Without this, every CI run rebuilds from scratch (~60s → ~15s on repeat)
+      - name: Cache Next.js build
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.npm
+            ${{ github.workspace }}/.next/cache
+          key: ${{ runner.os }}-nextjs-${{ hashFiles('**/package-lock.json') }}-${{ hashFiles('**/*.ts', '**/*.tsx') }}
+          restore-keys: |
+            ${{ runner.os }}-nextjs-${{ hashFiles('**/package-lock.json') }}-
+
+      # 4. Install dependencies exactly as locked in package-lock.json
+      #    `npm ci` is stricter than `npm install` — it fails if the lockfile is out of sync
+      - name: Install dependencies
+        run: npm ci
+
+      # 5. Lint — fail fast on code quality issues
+      - name: Lint
+        run: npm run lint
+
+      # 6. Build — fail if TypeScript has errors or imports are broken
+      - name: Build
+        run: npm run build

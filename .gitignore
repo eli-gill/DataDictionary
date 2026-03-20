@@ -36,6 +36,12 @@ yarn-error.log*
 # vercel
 .vercel
 
+# SQLite database — lives on the server, not in git
+# Each environment (local, staging, prod) has its own DB file
+/data/*.db
+/data/*.db-shm
+/data/*.db-wal
+
 # typescript
 *.tsbuildinfo
 next-env.d.ts

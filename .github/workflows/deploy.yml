@@ -1,0 +1,66 @@
+# ─────────────────────────────────────────────────────────────
+# Deploy — runs only when code lands on main
+#
+# Flow:
+#   push to main → CI passes → this workflow deploys to Vercel
+#
+# Vercel is Next.js's official hosting platform (built by the same team).
+# Free tier covers this app indefinitely. No credit card required.
+#
+# One-time setup (do this once, then CI handles everything):
+#   1. Create a free account at vercel.com
+#   2. Run `npx vercel link` in this directory — it creates .vercel/project.json
+#   3. In GitHub → Settings → Secrets → Actions, add three secrets:
+#        VERCEL_TOKEN      — from vercel.com/account/tokens
+#        VERCEL_ORG_ID     — from .vercel/project.json after linking
+#        VERCEL_PROJECT_ID — from .vercel/project.json after linking
+#
+# ⚠️  SQLite note:
+#   Vercel runs in a serverless / ephemeral environment.
+#   The `data/app.db` file written locally won't persist between requests.
+#   For production, swap `lib/db.ts` to use a hosted database:
+#     - Turso (hosted SQLite, free tier) — minimal code change
+#     - Neon (serverless Postgres, free tier)
+#     - Vercel Postgres (built-in, free tier)
+#   The rest of the app — API routes, GraphQL, pages — stays identical.
+#   This is the value of a clean data access layer.
+# ─────────────────────────────────────────────────────────────
+
+name: Deploy to Vercel
+
+on:
+  push:
+    branches: ["main"]
+
+jobs:
+  deploy:
+    name: Deploy
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: "npm"
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build
+        run: npm run build
+
+      # Pull Vercel environment info (reads project/org from secrets)
+      - name: Pull Vercel environment
+        run: npx vercel pull --yes --environment=production --token=${{ secrets.VERCEL_TOKEN }}
+
+      # Build Vercel's deployment artifact
+      - name: Build Vercel artifact
+        run: npx vercel build --prod --token=${{ secrets.VERCEL_TOKEN }}
+
+      # Ship it
+      - name: Deploy to Vercel
+        run: npx vercel deploy --prebuilt --prod --token=${{ secrets.VERCEL_TOKEN }}

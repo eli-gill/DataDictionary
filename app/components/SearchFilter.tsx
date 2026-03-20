@@ -35,6 +35,9 @@ export default function SearchFilter({
     [searchParams]
   );
 
+  const inputClass =
+    "flex-1 min-w-48 px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md text-sm bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 placeholder-gray-400 dark:placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-blue-500";
+
   return (
     <div className="flex gap-3 flex-wrap">
       <input
@@ -44,7 +47,7 @@ export default function SearchFilter({
         onChange={(e) =>
           router.replace(`${pathname}?${createQueryString({ q: e.target.value })}`)
         }
-        className="flex-1 min-w-48 px-3 py-2 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+        className={inputClass}
       />
       {filterOptions && filterLabel && (
         <select
@@ -52,7 +55,7 @@ export default function SearchFilter({
           onChange={(e) =>
             router.replace(`${pathname}?${createQueryString({ [filterParam]: e.target.value })}`)
           }
-          className="px-3 py-2 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+          className={inputClass + " flex-none w-auto"}
         >
           <option value="">All {filterLabel}</option>
           {filterOptions.map((opt) => (

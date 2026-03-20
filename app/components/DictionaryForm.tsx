@@ -22,6 +22,9 @@ const empty: FormData = {
   notes: "",
 };
 
+const fieldClass =
+  "w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md text-sm bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 placeholder-gray-400 dark:placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-blue-500";
+
 export default function DictionaryForm({ initial, id }: DictionaryFormProps) {
   const router = useRouter();
   const [form, setForm] = useState<FormData>(
@@ -74,67 +77,67 @@ export default function DictionaryForm({ initial, id }: DictionaryFormProps) {
   return (
     <form onSubmit={handleSubmit} className="space-y-5 max-w-2xl">
       {error && (
-        <div className="text-sm text-red-600 bg-red-50 border border-red-200 rounded px-3 py-2">
+        <div className="text-sm text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded px-3 py-2">
           {error}
         </div>
       )}
 
       <div>
-        <label className="block text-sm font-medium text-gray-700 mb-1">
+        <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
           Term <span className="text-red-500">*</span>
         </label>
         <input
           type="text"
           value={form.term}
           onChange={(e) => set("term", e.target.value)}
-          className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+          className={fieldClass}
           placeholder="e.g. Customer Lifetime Value"
         />
       </div>
 
       <div>
-        <label className="block text-sm font-medium text-gray-700 mb-1">
+        <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
           Definition <span className="text-red-500">*</span>
         </label>
         <textarea
           value={form.definition}
           onChange={(e) => set("definition", e.target.value)}
           rows={3}
-          className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+          className={fieldClass}
           placeholder="Canonical definition for this term as used at SMB Team."
         />
       </div>
 
       <div>
-        <label className="block text-sm font-medium text-gray-700 mb-1">Domain / Category</label>
+        <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Domain / Category</label>
         <input
           type="text"
           value={form.domain}
           onChange={(e) => set("domain", e.target.value)}
-          className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+          className={fieldClass}
           placeholder="e.g. Finance, Sales, Product, Operations"
         />
       </div>
 
       <div>
-        <label className="block text-sm font-medium text-gray-700 mb-1">Related KPIs</label>
+        <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Related KPIs</label>
         <input
           type="text"
           value={form.relatedKPIsRaw}
           onChange={(e) => set("relatedKPIsRaw", e.target.value)}
-          className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+          className={fieldClass}
           placeholder="Comma-separated KPI names, e.g. MRR, Churn Rate"
         />
-        <p className="text-xs text-gray-400 mt-1">Separate multiple KPIs with commas.</p>
+        <p className="text-xs text-gray-400 dark:text-gray-500 mt-1">Separate multiple KPIs with commas.</p>
       </div>
 
       <div>
-        <label className="block text-sm font-medium text-gray-700 mb-1">Notes</label>
+        <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Notes</label>
         <textarea
           value={form.notes}
           onChange={(e) => set("notes", e.target.value)}
           rows={2}
-          className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+          className={fieldClass}
           placeholder="Additional context or usage guidance..."
         />
       </div>
@@ -150,7 +153,7 @@ export default function DictionaryForm({ initial, id }: DictionaryFormProps) {
         <button
           type="button"
           onClick={() => router.back()}
-          className="px-5 py-2 rounded-md text-sm font-medium border border-gray-300 hover:bg-gray-50 transition-colors"
+          className="px-5 py-2 rounded-md text-sm font-medium border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors"
         >
           Cancel
         </button>
